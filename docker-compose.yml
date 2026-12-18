@@ -28,10 +28,14 @@ services:
   celery-worker:
     <<: *app
     command: celery -A config worker -l info --concurrency 2
+    healthcheck:
+      disable: true  # the image's HTTP healthcheck only applies to the API
 
   celery-beat:
     <<: *app
     command: celery -A config beat -l info
+    healthcheck:
+      disable: true
 
   # Added in step 3 of the plan (commands exist once the outbox/consumers land):
   # outbox-publisher:  python manage.py run_outbox_publisher
