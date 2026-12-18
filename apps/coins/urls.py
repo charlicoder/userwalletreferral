@@ -1,6 +1,13 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
+
+from . import views
 
 app_name = "coins"
 
-# Endpoints are added in step 2/3 of the plan; see docs/api.md for the contract.
-urlpatterns: list = []
+urlpatterns = [
+    path("wallet/", views.WalletView.as_view(), name="wallet"),
+    path("wallet/transactions/", views.WalletTransactionsView.as_view(), name="transactions"),
+    path("wallet/transfer/", views.TransferView.as_view(), name="transfer"),
+    path("wallet/transfers/", views.TransferListView.as_view(), name="transfers"),
+    path("coins/packages/", views.PackageListView.as_view(), name="packages"),
+]

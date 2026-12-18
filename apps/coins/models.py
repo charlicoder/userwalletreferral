@@ -151,15 +151,17 @@ def default_spending_order() -> list[str]:
 
 
 class SpendingPolicy(SingletonModel):
-    """Which category is debited first. All coins are equal to the player; this only
-    decides where the debit is recorded."""
+    """Wallet-wide rules edited in the admin. All coins are equal to the player: the order
+    only decides which category a debit is recorded against."""
 
     order = models.JSONField(default=default_spending_order,
                              help_text='Ordered list, e.g. ["promotional","winnings","purchased"]')
+    welcome_bonus = models.PositiveBigIntegerField(
+        default=300, help_text="Promotional coins credited when a wallet is created")
 
     class Meta(SingletonModel.Meta):
-        verbose_name = "spending policy"
-        verbose_name_plural = "spending policy"
+        verbose_name = "wallet settings"
+        verbose_name_plural = "wallet settings"
 
     def clean(self):
         if sorted(self.order or []) != sorted(c.value for c in Category):

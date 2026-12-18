@@ -3,6 +3,8 @@ import uuid
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.db.models import Q
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from django.utils import timezone
 from phonenumber_field.modelfields import PhoneNumberField
 
@@ -124,3 +126,10 @@ class VerificationAttempt(CreatedModel):
 
     def __str__(self) -> str:
         return f"{self.purpose} via {self.channel} to {self.target}"
+
+
+@receiver(post_save, sender=User)
+def create_profile(sender, instance, created, **kwargs):
+    """Every user has a profile, however the account was created (API, social, admin)."""
+    if created:
+        Profile.objects.get_or_create(user=instance)

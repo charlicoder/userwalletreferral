@@ -1,7 +1,8 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 
 from apps.core.admin import ReadOnlyAdminMixin, SingletonAdmin
 
+from . import services
 from .models import Referral, ReferralCode, ReferralReward, ReferralSettings
 
 
@@ -33,6 +34,21 @@ class ReferralAdmin(admin.ModelAdmin):
     raw_id_fields = ("referrer", "referred")
     list_select_related = ("referrer", "referred")
     show_full_result_count = False
+    actions = ["approve_and_reward", "reject"]
+
+    @admin.action(description="Approve and pay the signup bonus")
+    def approve_and_reward(self, request, queryset):
+        paid = 0
+        for referral in queryset.select_related("referrer", "referred"):
+            referral.review_status = Referral.Review.APPROVED
+            referral.save(update_fields=["review_status", "updated_at"])
+            paid += bool(services.reward_registration(referral))
+        self.message_user(request, f"Approved {queryset.count()}, paid {paid}.", messages.SUCCESS)
+
+    @admin.action(description="Reject (no bonus)")
+    def reject(self, request, queryset):
+        count = queryset.update(review_status=Referral.Review.REJECTED)
+        self.message_user(request, f"Rejected {count}.", messages.SUCCESS)
 
     def get_readonly_fields(self, request, obj=None):
         return [f.name for f in self.model._meta.fields if f.name != "review_status"]
