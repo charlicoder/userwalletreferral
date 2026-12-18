@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     # third party
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
@@ -87,6 +88,7 @@ CACHES = {
 }
 
 # --- Auth -------------------------------------------------------------------
+AUTH_USER_MODEL = "users.User"
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",

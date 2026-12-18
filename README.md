@@ -7,7 +7,8 @@ One account and one wallet for every game. Coins come in three tracked categorie
 (purchased, promotional, winnings), all spendable everywhere, with no expiry. Every coin movement
 goes through an append-only double-entry ledger.
 
-> **Status:** step 1 of 4 (foundation and design). Business logic arrives in steps 2–3.
+> **Status:** step 1 of 4 done (foundation, design) plus the data models, migrations and admin
+> for every app. Services and APIs arrive in steps 2–3.
 > See [docs/SPEC.md](docs/SPEC.md) for the requirements.
 
 ## Docs

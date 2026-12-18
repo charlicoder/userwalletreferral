@@ -23,6 +23,7 @@ dependencies = [
     "stripe>=17.2,<18",
     "social-auth-app-django>=8.3,<9",
     "requests>=2.34,<3",
+    "pillow>=13.0,<14",
     "gunicorn>=27.0,<28",
 ]
 
@@ -47,6 +48,7 @@ testpaths = ["tests", "apps"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["apps/*/migrations"]
 target-version = "py314"
 
 [tool.ruff.lint]
@@ -57,3 +59,4 @@ ignore = ["S101"]
 "tests/**" = ["S105", "S106"]
 "config/settings/test.py" = ["S105"]
 "config/settings/dev.py" = ["S105"]
+"apps/users/models.py" = ["S105"]

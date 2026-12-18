@@ -34,8 +34,8 @@ erDiagram
 ## AUTH (`users`)
 
 **User** (`AbstractBaseUser`): `id`, `email` (citext, unique where not null), `mobile` (E.164,
-unique where not null), `password`, `is_email_verified`, `is_mobile_verified`, `status`
-(`pending`, `active`, `deactivated`, `frozen`), `is_staff`, `date_joined`, `last_login`.
+unique where not null), `password`, `is_email_verified`, `is_mobile_verified`, `is_active`
+(false until verified; staff can deactivate), `is_staff`, `date_joined`, `last_login`.
 Check: email or mobile must be present. Login by either identifier.
 
 **Profile**: `user` (1:1), `first_name`, `last_name`, `date_of_birth`, `gender`, `country`
