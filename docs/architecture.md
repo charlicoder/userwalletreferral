@@ -73,9 +73,9 @@ flowchart LR
 
 ## Local development
 
-`docker compose up` runs the API, Celery, Redis and **LocalStack** (SQS + S3, with queues, DLQs
+`docker compose up` runs the API, Celery and **LocalStack** (SQS + S3, with queues, DLQs
 and the avatar bucket created on start). LocalStack needs a free auth token in `.env`.
-Postgres is external: point `DATABASE_URL` at your own instance.
+Postgres and Redis are external: their URLs come from `.env`.
 
 ## Key technical decisions
 

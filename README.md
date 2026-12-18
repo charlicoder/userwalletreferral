@@ -36,12 +36,12 @@ tests/
 
 ## Local development
 
-Requirements: Docker, plus a PostgreSQL 15+ you run yourself (it is intentionally not in
-compose), plus a free LocalStack auth token.
+Requirements: Docker, plus PostgreSQL 15+ and Redis 7+ that you run yourself (both are
+intentionally not in compose and are read from `.env`), plus a free LocalStack auth token.
 
 ```bash
 cp .env.example .env          # set DATABASE_URL, LOCALSTACK_AUTH_TOKEN, secrets
-docker compose up --build     # api :8000, celery, redis, localstack :4566
+docker compose up --build     # api :8000, celery, localstack :4566
 docker compose exec api python manage.py migrate
 docker compose exec api python manage.py createsuperuser
 ```
