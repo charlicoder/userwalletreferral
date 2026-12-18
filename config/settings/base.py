@@ -237,3 +237,10 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="no-reply@gaming-platform.com")
+
+# --- Games (server-to-server) -----------------------------------------------
+# Fernet key that encrypts game API secrets at rest. Generate one with
+# `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+# and keep it in Secrets Manager. Left empty, a key derived from SECRET_KEY is used (dev only).
+GAME_CREDENTIAL_KEY = env("GAME_CREDENTIAL_KEY", default="")
+GAME_SIGNATURE_MAX_AGE_SECONDS = env.int("GAME_SIGNATURE_MAX_AGE_SECONDS", default=300)

@@ -38,8 +38,9 @@ def api_exception_handler(exc, context):
     if isinstance(exc, DomainError):
         code, message, details = exc.error_code, str(exc.detail), exc.details
     elif isinstance(response.data, dict) and "detail" in response.data:
-        code = getattr(exc, "default_code", "error")
-        message, details = str(response.data["detail"]), {}
+        detail = response.data["detail"]
+        code = getattr(detail, "code", None) or getattr(exc, "default_code", "error")
+        message, details = str(detail), {}
     else:
         code, message, details = "validation_error", "Invalid input.", response.data
 

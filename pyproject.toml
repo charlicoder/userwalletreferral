@@ -24,6 +24,7 @@ dependencies = [
     "social-auth-app-django>=8.3,<9",
     "requests>=2.34,<3",
     "pillow>=13.0,<14",
+    "cryptography>=51.0,<52",
     "gunicorn>=27.0,<28",
 ]
 

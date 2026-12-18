@@ -17,6 +17,7 @@ from .models import (
     TransferSettings,
     Wallet,
 )
+from .services import games
 
 # ---- wallet and ledger: the ledger is append-only, so these pages are view-only -------------
 
@@ -160,6 +161,30 @@ class GameAdmin(admin.ModelAdmin):
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [GameCredentialInline]
+    actions = ["issue_api_key", "rotate_api_key", "revoke_api_keys"]
+
+    @admin.action(description="Issue a new API key (the secret is shown once)")
+    def issue_api_key(self, request, queryset):
+        for game in queryset:
+            credential, secret = games.issue_key(game)
+            self.message_user(
+                request, f"{game.name}: key id {credential.key_id}  secret {secret}  "
+                         "(copy it now; it cannot be shown again)", messages.WARNING)
+
+    @admin.action(description="Rotate API key (old keys stop working after 24 hours)")
+    def rotate_api_key(self, request, queryset):
+        for game in queryset:
+            credential, secret = games.rotate(game)
+            self.message_user(
+                request, f"{game.name}: new key id {credential.key_id}  secret {secret}  "
+                         "(copy it now; old keys work for 24 more hours)", messages.WARNING)
+
+    @admin.action(description="Revoke all API keys now")
+    def revoke_api_keys(self, request, queryset):
+        count = GameCredential.objects.filter(
+            game__in=queryset, status=GameCredential.Status.ACTIVE
+        ).update(status=GameCredential.Status.REVOKED)
+        self.message_user(request, f"Revoked {count} key(s).", messages.SUCCESS)
 
 
 @admin.register(GameCredential)
