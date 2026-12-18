@@ -12,3 +12,4 @@ staticfiles/
 *.tfstate
 *.tfstate.*
 .DS_Store
+celerybeat-schedule*
