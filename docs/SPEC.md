@@ -202,7 +202,7 @@ All endpoints use a consistent response envelope, standard error codes, cursor p
 Argon2 hashing; JWT rotation and revocation; OTP expiry and attempt limits; rate limiting; OWASP practices; webhook signature verification; HMAC game auth with replay protection; RBAC for admin; AWS Secrets Manager; audit logs; IAM-scoped SQS access; strict authorization on wallet, transfer and game operations. Indexed queries, Redis caching (never for balances used in decisions), connection pooling (pgbouncer-compatible), cursor pagination, stateless API, independently scaled workers, read replicas for reporting.
 
 ## 12. Docker and local development
-Dockerfile (multi-stage, non-root), `docker-compose.yml` (Django, Celery worker and beat, outbox publisher, SQS consumers, LocalStack for SQS and S3; **no Postgres or Redis**, both external via `.env`), `.dockerignore`, `.env.example`. Postgres comes from env vars (external). Documented commands for migrations, superuser, dev server and workers.
+Dockerfile (multi-stage, non-root), `docker-compose.yml` (Django, Celery worker and beat, outbox publisher, SQS consumers; **no Postgres, Redis or LocalStack**: all external via `.env`), `.dockerignore`, `.env.example`. Postgres comes from env vars (external). Documented commands for migrations, superuser, dev server and workers.
 
 ## 13. AWS with Terraform
 Client → API Gateway (`/users/*`) → VPC Link → internal ALB → ECS Fargate. ECS cluster, task definitions, separate services for API, outbox publisher, consumers and Celery; ECR; health checks; CPU/memory autoscaling with min/max tasks; rolling deploys; CloudWatch logs and alarms; SQS and DLQs; Secrets Manager; S3; least-privilege IAM; VPC with private subnets. **No RDS** unless requested.
@@ -214,7 +214,7 @@ terraform/
 ```
 
 ## 14. Testing
-Pytest + pytest-django covering: registration, login, social login, OTP; wallet creation and welcome bonus; three-category separation and spending order; ledger balancing and immutability; concurrent debits, credits and transfers (no negative balances, no lost updates); game deduct, credit and reverse; duplicate prevention; transfers (minimum, limits, self-transfer, category preservation, deadlock-free locking); payments and webhook idempotency; referral bonus and commission settings; outbox reliability; SQS publish and consume (moto in unit tests, LocalStack for local integration); duplicate events; DLQ handling; authorization and security.
+Pytest + pytest-django covering: registration, login, social login, OTP; wallet creation and welcome bonus; three-category separation and spending order; ledger balancing and immutability; concurrent debits, credits and transfers (no negative balances, no lost updates); game deduct, credit and reverse; duplicate prevention; transfers (minimum, limits, self-transfer, category preservation, deadlock-free locking); payments and webhook idempotency; referral bonus and commission settings; outbox reliability; SQS publish and consume (moto in unit tests); duplicate events; DLQ handling; authorization and security.
 
 ## 15. Deliverables
 Source code; AUTH, COINS and REFERRAL apps; models and migrations; ledger; three-category wallet; transfers; Game Transaction API; Stripe and bKash; configurable referrals; outbox; SQS publishers and consumers; Docker; Terraform; OpenAPI; tests; README; ER, system architecture and event-flow diagrams; game integration guide with examples.

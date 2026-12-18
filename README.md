@@ -29,19 +29,19 @@ apps/core/         correlation IDs, error envelope, pagination, health; outbox +
 apps/users/        AUTH
 apps/coins/        COINS: wallet, ledger, packages, payments, games, transfers
 apps/referrals/    REFERRAL
-docker/            LocalStack init (SQS queues + DLQs, S3 bucket)
+docker/            scripts/init-aws.sh: creates the SQS queues + DLQs and S3 bucket
 terraform/         AWS infrastructure (step 4)
 tests/
 ```
 
 ## Local development
 
-Requirements: Docker, plus PostgreSQL 15+ and Redis 7+ that you run yourself (both are
-intentionally not in compose and are read from `.env`), plus a free LocalStack auth token.
+Requirements: Docker, plus PostgreSQL 15+, Redis 7+ and AWS access (SQS, S3) that you provide
+yourself. None of them are in compose; their settings are read from `.env`.
 
 ```bash
-cp .env.example .env          # set DATABASE_URL, LOCALSTACK_AUTH_TOKEN, secrets
-docker compose up --build     # api :8000, celery, localstack :4566
+cp .env.example .env          # set database, Redis, AWS and other secrets
+docker compose up --build     # api :8000, celery worker, celery beat
 docker compose exec api python manage.py migrate
 docker compose exec api python manage.py createsuperuser
 ```

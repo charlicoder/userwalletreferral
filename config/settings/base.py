@@ -165,7 +165,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 # --- AWS --------------------------------------------------------------------
 AWS_REGION = env("AWS_REGION", default="ap-southeast-1")
-AWS_ENDPOINT_URL = env("AWS_ENDPOINT_URL", default=None)  # LocalStack in dev
+AWS_ENDPOINT_URL = env("AWS_ENDPOINT_URL", default="") or None  # only for emulators
 AWS_STORAGE_BUCKET_NAME = env("AWS_S3_BUCKET", default="")
 SQS_QUEUE_PREFIX = env("SQS_QUEUE_PREFIX", default="uwr")
 SQS_QUEUES = {
