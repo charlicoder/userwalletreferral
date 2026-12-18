@@ -1,21 +1,38 @@
-# Local development: the Django API only.
-# PostgreSQL, Redis, AWS (SQS, S3) and Celery workers are external; their settings come
-# from .env. Inside a container, a service on your Mac is host.docker.internal, not localhost.
+# Local development stack: the Django API and Celery only. PostgreSQL, Redis and AWS
+# (SQS, S3) are external and come from .env (COMPOSE_DATABASE_URL, REDIS_URL,
+# CELERY_BROKER_URL, AWS_*). From inside a container, a service on your Mac is
+# host.docker.internal, not localhost.
+
+x-app: &app
+  build:
+    context: .
+    target: runtime
+  image: userwalletreferral:dev
+  env_file: .env
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.dev
+    # Inside containers "localhost" is the container itself, so reach the Mac's Postgres here.
+    DATABASE_URL: ${COMPOSE_DATABASE_URL:?set COMPOSE_DATABASE_URL in .env}
+  volumes:
+    - ./:/app
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
 
 services:
   api:
-    build:
-      context: .
-      target: runtime
-    image: userwalletreferral:dev
+    <<: *app
     command: python manage.py runserver 0.0.0.0:8000
-    env_file: .env
-    environment:
-      DJANGO_SETTINGS_MODULE: config.settings.dev
-      DATABASE_URL: ${COMPOSE_DATABASE_URL:?set COMPOSE_DATABASE_URL in .env}
     ports:
       - "8000:8000"
-    volumes:
-      - ./:/app
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+
+  celery-worker:
+    <<: *app
+    command: celery -A config worker -l info --concurrency 2
+
+  celery-beat:
+    <<: *app
+    command: celery -A config beat -l info
+
+  # Added in step 3 of the plan (commands exist once the outbox/consumers land):
+  # outbox-publisher:  python manage.py run_outbox_publisher
+  # sqs-consumer:      python manage.py run_sqs_consumer --queue referral
