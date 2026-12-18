@@ -41,7 +41,7 @@ yourself. None of them are in compose; their settings are read from `.env`.
 
 ```bash
 cp .env.example .env          # set database, Redis, AWS and other secrets
-docker compose up --build     # api :8000, celery worker, celery beat
+docker compose up --build     # api :8000 (Celery runs outside compose, below)
 docker compose exec api python manage.py migrate
 docker compose exec api python manage.py createsuperuser
 ```
@@ -57,6 +57,7 @@ uv sync
 uv run python manage.py migrate
 uv run python manage.py runserver
 uv run celery -A config worker -l info
+uv run celery -A config beat -l info
 ```
 
 ## Tests and lint

@@ -73,7 +73,7 @@ flowchart LR
 
 ## Local development
 
-`docker compose up` runs only the API and Celery. Postgres, Redis and AWS (SQS, S3) are
+`docker compose up` runs only the API. Celery worker and beat run on the host (`uv run celery …`). Postgres, Redis and AWS (SQS, S3) are
 external and configured in `.env`. `docker/init-aws.sh` creates the queues, DLQs and bucket
 in a dev AWS account (or any SQS/S3-compatible endpoint set in `AWS_ENDPOINT_URL`).
 
