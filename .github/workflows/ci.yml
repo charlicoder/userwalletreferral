@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: uwr
+          POSTGRES_PASSWORD: uwr
+          POSTGRES_DB: uwr
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U uwr" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://uwr:uwr@localhost:5432/uwr
+      DJANGO_SECRET_KEY: ci-only-secret-key-0000000000000000000000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run python manage.py makemigrations --check --dry-run --settings=config.settings.test
+      - run: uv run pytest --cov=apps --cov-report=term-missing

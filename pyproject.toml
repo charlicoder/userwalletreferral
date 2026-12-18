@@ -1,0 +1,59 @@
+[project]
+name = "userwalletreferral"
+version = "0.1.0"
+description = "Centralized auth, wallet, game transactions, transfers and referral microservice"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "django>=6.1,<6.2",
+    "djangorestframework>=3.18,<3.19",
+    "djangorestframework-simplejwt>=5.5,<6",
+    "drf-spectacular>=0.30,<0.31",
+    "django-environ>=0.14,<0.15",
+    "django-cors-headers>=4.9,<5",
+    "django-redis>=7.0,<8",
+    "django-storages[s3]>=1.14,<2",
+    "django-phonenumber-field[phonenumbers]>=9.1,<10",
+    "psycopg[binary,pool]>=3.3,<3.4",
+    "argon2-cffi>=25.1",
+    "celery[redis]>=5.7,<5.8",
+    "redis>=8.2,<9",
+    "boto3>=1.45,<2",
+    "twilio>=9.14,<10",
+    "stripe>=17.2,<18",
+    "social-auth-app-django>=8.3,<9",
+    "requests>=2.34,<3",
+    "gunicorn>=27.0,<28",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "pytest-django>=4.14,<5",
+    "pytest-cov>=7.1,<8",
+    "factory-boy>=3.3,<4",
+    "moto[sqs,s3]>=5.2,<6",
+    "ruff>=0.17,<0.18",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers"
+testpaths = ["tests", "apps"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+"config/settings/test.py" = ["S105"]
+"config/settings/dev.py" = ["S105"]

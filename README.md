@@ -1,0 +1,69 @@
+# userwalletreferral
+
+The platform's central **auth, wallet, game-transaction, transfer and referral** service
+(Django 6.1 · Python 3.14 · DRF · PostgreSQL · Redis · Celery · Amazon SQS).
+
+One account and one wallet for every game. Coins come in three tracked categories
+(purchased, promotional, winnings), all spendable everywhere, with no expiry. Every coin movement
+goes through an append-only double-entry ledger.
+
+> **Status:** step 1 of 4 (foundation and design). Business logic arrives in steps 2–3.
+> See [docs/SPEC.md](docs/SPEC.md) for the requirements.
+
+## Docs
+
+| Doc | What |
+|---|---|
+| [docs/SPEC.md](docs/SPEC.md) | Requirements (revision 2) |
+| [docs/architecture.md](docs/architecture.md) | Boundaries, flows, deployment, key decisions |
+| [docs/data-model.md](docs/data-model.md) | Tables and ER diagram |
+| [docs/ledger.md](docs/ledger.md) | Double-entry design, postings, guarantees |
+| [docs/events.md](docs/events.md) | Event catalog, queues, outbox, consumers |
+| [docs/api.md](docs/api.md) | Endpoint contract, error format, game HMAC auth |
+
+## Layout
+
+```
+config/            settings (base/dev/test/prod), urls, celery
+apps/core/         correlation IDs, error envelope, pagination, health; outbox + SQS (step 3)
+apps/users/        AUTH
+apps/coins/        COINS: wallet, ledger, packages, payments, games, transfers
+apps/referrals/    REFERRAL
+docker/            LocalStack init (SQS queues + DLQs, S3 bucket)
+terraform/         AWS infrastructure (step 4)
+tests/
+```
+
+## Local development
+
+Requirements: Docker, plus a PostgreSQL 15+ you run yourself (it is intentionally not in
+compose), plus a free LocalStack auth token.
+
+```bash
+cp .env.example .env          # set DATABASE_URL, LOCALSTACK_AUTH_TOKEN, secrets
+docker compose up --build     # api :8000, celery, redis, localstack :4566
+docker compose exec api python manage.py migrate
+docker compose exec api python manage.py createsuperuser
+```
+
+- API docs: http://localhost:8000/users/api/v1/docs/
+- Admin: http://localhost:8000/users/admin/
+- Health: `/users/health/` (liveness), `/users/ready/` (DB + cache)
+
+Without Docker (uses [uv](https://docs.astral.sh/uv/)):
+
+```bash
+uv sync
+uv run python manage.py migrate
+uv run python manage.py runserver
+uv run celery -A config worker -l info
+```
+
+## Tests and lint
+
+```bash
+uv run pytest            # needs DATABASE_URL pointing at a Postgres the user can create DBs on
+uv run ruff check .
+```
+
+CI (GitHub Actions) runs lint, a migrations check and the tests against Postgres 17.
