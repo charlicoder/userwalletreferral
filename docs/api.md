@@ -54,6 +54,18 @@ Base path: `/users/api/v1/`. JSON only. Live OpenAPI is at `/users/api/v1/docs/`
 | POST | `games/wallet/reverse/` | game | `{original_game_reference, original_type, reason}` |
 | GET | `games/transactions/` | game | the calling game's own transactions |
 
+## Implementation notes
+
+- Game calls are documented in [game-integration.md](game-integration.md). `game_reference` is the
+  idempotency key for game calls (no `Idempotency-Key` header needed).
+- Buying coins: `POST coins/purchase/` returns a `checkout_url`. Coins are credited only after the
+  provider confirms: by its webhook (`payments/webhooks/stripe/`), by bKash's return call
+  (`payments/bkash/callback/`), by `POST payments/verify/`, or by the 10-minute reconciliation job.
+  A repeated notification never credits twice.
+- Add a payment provider: subclass `PaymentGateway` (`apps/coins/payments/base.py`) and list it in
+  `PAYMENT_GATEWAYS`.
+- Reconciliation: `python manage.py reconcile [payments|wallets|all]` (Celery beat runs it too).
+
 ## Game authentication (HMAC)
 
 Headers:

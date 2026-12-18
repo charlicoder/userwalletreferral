@@ -52,7 +52,7 @@ class Referral(UUIDModel, TimeStampedModel):
 class ReferralSettings(SingletonModel):
     class Basis(models.TextChoices):
         PURCHASED_COINS = "purchased_coins", "Purchased coin quantity"
-        PRICE_AMOUNT = "price_amount", "Price paid"
+        TOTAL_COINS = "total_coins", "Purchased plus bonus coins"
 
     is_active = models.BooleanField(default=True, help_text="Campaign on/off")
     registration_bonus = models.PositiveBigIntegerField(

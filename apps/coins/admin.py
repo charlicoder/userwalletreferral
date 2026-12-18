@@ -129,12 +129,28 @@ class CoinPackageAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
+    actions = ["flag_disputed", "check_with_gateway"]
+
     list_display = ("created_at", "reference", "user", "gateway", "amount", "currency", "status")
     list_filter = ("gateway", "status", "currency")
     search_fields = ("reference", "gateway_payment_id", "user__email")
     raw_id_fields = ("user", "package", "journal_transaction")
     date_hierarchy = "created_at"
     list_select_related = ("user",)
+
+    @admin.action(description="Flag as disputed (no coins are taken back)")
+    def flag_disputed(self, request, queryset):
+        count = queryset.filter(status=Payment.Status.SUCCEEDED).update(
+            status=Payment.Status.DISPUTED)
+        self.message_user(request, f"{count} payment(s) flagged for review.", messages.WARNING)
+
+    @admin.action(description="Ask the gateway for the latest status")
+    def check_with_gateway(self, request, queryset):
+        from .services.payments import verify_with_gateway
+
+        for payment in queryset.filter(status=Payment.Status.PENDING)[:50]:
+            verify_with_gateway(payment)
+        self.message_user(request, "Checked.", messages.SUCCESS)
 
 
 @admin.register(PaymentWebhookEvent)

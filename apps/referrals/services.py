@@ -3,13 +3,21 @@
 import logging
 import secrets
 from datetime import timedelta
+from decimal import Decimal
 
 from django.db import IntegrityError, transaction
+from django.db.models import Sum
 from django.utils import timezone
 
 from apps.coins.services import wallet
 
 from .models import Referral, ReferralCode, ReferralReward, ReferralSettings
+
+BASES = {  # how the commission base is read from a payment; add new methods here
+    ReferralSettings.Basis.PURCHASED_COINS: lambda payment: payment.purchased_coins,
+    ReferralSettings.Basis.TOTAL_COINS: lambda payment: payment.purchased_coins
+    + payment.bonus_coins,
+}
 
 logger = logging.getLogger(__name__)
 
@@ -89,4 +97,46 @@ def reward_registration(referral: Referral) -> ReferralReward | None:
         reward, _ = ReferralReward.objects.get_or_create(
             referral=referral, kind=ReferralReward.Kind.REGISTRATION,
             defaults={"amount": cfg.registration_bonus, "journal_transaction": posted.transaction})
+        return reward
+
+
+def pay_purchase_commission(payment) -> ReferralReward | None:
+    """Pay the referrer their commission for one verified purchase (exactly once)."""
+    existing = ReferralReward.objects.filter(
+        payment=payment, kind=ReferralReward.Kind.COMMISSION).first()
+    if existing:
+        return existing
+    referral = Referral.objects.select_related("referrer").filter(referred=payment.user).first()
+    cfg = ReferralSettings.load()
+    if referral is None or not cfg.is_active:
+        return None
+    if referral.status == Referral.Status.REJECTED or referral.review_status in (
+            Referral.Review.PENDING, Referral.Review.REJECTED):
+        return None
+
+    basis = BASES[cfg.commission_basis](payment)
+    if basis < cfg.min_qualifying_purchase:
+        return None
+    amount = int(Decimal(basis) * cfg.commission_percent / 100)  # whole coins, rounded down
+    if cfg.max_commission_per_purchase is not None:
+        amount = min(amount, cfg.max_commission_per_purchase)
+    if cfg.max_lifetime_commission_per_referral is not None:
+        earned = ReferralReward.objects.filter(
+            referral=referral, kind=ReferralReward.Kind.COMMISSION
+        ).aggregate(total=Sum("amount"))["total"] or 0
+        amount = min(amount, max(cfg.max_lifetime_commission_per_referral - earned, 0))
+    if amount <= 0:
+        return None
+
+    with transaction.atomic():
+        posted = wallet.credit(
+            referral.referrer, "promotional", amount, source=REFERRAL_SOURCE,
+            kind="referral_commission", idempotency_scope="referral",
+            idempotency_key=f"commission:{payment.pk}", reference_type="payment",
+            reference_id=str(payment.pk), description="Referral purchase commission")
+        reward, _ = ReferralReward.objects.get_or_create(
+            payment=payment, kind=ReferralReward.Kind.COMMISSION,
+            defaults={"referral": referral, "amount": amount, "basis_amount": basis,
+                      "percent_applied": cfg.commission_percent,
+                      "journal_transaction": posted.transaction})
         return reward

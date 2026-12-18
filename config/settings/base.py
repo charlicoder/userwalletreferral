@@ -244,3 +244,18 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="no-reply@gaming-platform
 # and keep it in Secrets Manager. Left empty, a key derived from SECRET_KEY is used (dev only).
 GAME_CREDENTIAL_KEY = env("GAME_CREDENTIAL_KEY", default="")
 GAME_SIGNATURE_MAX_AGE_SECONDS = env.int("GAME_SIGNATURE_MAX_AGE_SECONDS", default=300)
+
+# --- Payments ------------------------------------------------------------------
+# Add a provider by writing a PaymentGateway subclass and listing it here.
+PAYMENT_GATEWAYS = {
+    "stripe": "apps.coins.payments.stripe_gateway.StripeGateway",
+    "bkash": "apps.coins.payments.bkash_gateway.BkashGateway",
+}
+# Public base URL of this API as seen by gateways (API Gateway URL), for callbacks.
+API_PUBLIC_URL = env("API_PUBLIC_URL", default="http://localhost:8000")
+CELERY_BEAT_SCHEDULE = {
+    "reconcile-pending-payments": {
+        "task": "apps.coins.tasks.reconcile_payments", "schedule": 600.0},
+    "reconcile-wallets": {
+        "task": "apps.coins.tasks.reconcile_wallets", "schedule": 86400.0},
+}
