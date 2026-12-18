@@ -52,3 +52,14 @@ def test_unauthenticated_api_defaults_to_401(api_client, settings):
     assert settings.REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"] == [
         "rest_framework.permissions.IsAuthenticated"
     ]
+
+
+@pytest.mark.parametrize(
+    ("path", "target"),
+    [("/admin", "/users/admin/"), ("/admin/", "/users/admin/"),
+     ("/admin/login/", "/users/admin/login/")],
+)
+def test_admin_shortcut_redirects_to_users_admin(client, path, target):
+    response = client.get(path)
+    assert response.status_code == 302
+    assert response["Location"] == target
